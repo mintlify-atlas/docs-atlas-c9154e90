@@ -1,7 +1,7 @@
 ---
-title: "PUT /api/postulantes/:id — Update an Applicant"
+title: "Update Applicant Fields — PUT /api/postulantes/:id"
 sidebarTitle: "Update Applicant"
-description: "Update one or more fields of an existing applicant record by Firestore document ID. Requires JWT Bearer token authentication."
+description: "Modify one or more fields of an existing applicant by their Firestore document ID. Only the fields provided are updated. JWT Bearer token is required."
 ---
 
 This endpoint uses Firestore's `updateDoc` to partially or fully update an existing applicant document in the `postulantes` collection. Only the fields included in the request body are changed — all other fields remain untouched. A valid Bearer token is required; requests without a valid token are rejected by the `authMiddleware` before reaching the controller.
@@ -85,9 +85,21 @@ The Firestore document was updated successfully.
 { "message": "User updated successfully" }
 ```
 
-### 401 Unauthorized / 403 Forbidden
+### 401 Unauthorized
 
-Returned when the `Authorization` header is missing, the token is invalid, or the token does not grant the necessary permissions.
+Returned when the `Authorization` header is missing or does not start with `Bearer `.
+
+```json
+{ "message": "Acceso denegado. No se proporcionó un token válido." }
+```
+
+### 403 Forbidden
+
+Returned when the token is present but invalid or expired.
+
+```json
+{ "message": "Token inválido o expirado" }
+```
 
 ### 500 Internal Server Error
 

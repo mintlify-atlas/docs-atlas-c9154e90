@@ -1,5 +1,5 @@
 ---
-title: "POST /api/postulantes — Create a New Applicant"
+title: "Register New Applicant — POST /api/postulantes API"
 sidebarTitle: "Create Applicant"
 description: "Create a new job applicant record in Firestore. Requires JWT Bearer token authentication. Accepts all applicant fields; id is auto-generated."
 ---
@@ -93,7 +93,19 @@ The applicant was successfully stored in Firestore. The response echoes back all
 
 ### 401 Unauthorized
 
-Returned when the `Authorization` header is missing or the provided token is invalid or expired.
+Returned when the `Authorization` header is missing or does not start with `Bearer `.
+
+```json
+{ "message": "Acceso denegado. No se proporcionó un token válido." }
+```
+
+### 403 Forbidden
+
+Returned when the token is present but invalid or expired.
+
+```json
+{ "message": "Token inválido o expirado" }
+```
 
 ### 500 Internal Server Error
 

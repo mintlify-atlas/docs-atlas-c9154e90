@@ -1,7 +1,7 @@
 ---
 title: "GET /api/auth/private — Authenticated Test Endpoint"
-sidebarTitle: "GET /private"
-description: "Protected test endpoint that returns the decoded JWT payload. Requires a valid Bearer token in the Authorization header."
+sidebarTitle: "Private Route"
+description: "Protected endpoint returning the decoded JWT payload for authenticated users. Requires a valid Bearer token in the Authorization header."
 ---
 
 This is a protected endpoint used to verify that a JWT token is valid and correctly parsed by the server. The `authMiddleware` extracts the token from the `Authorization` header, verifies its signature against `JWT_SECRET`, and — if valid — injects the decoded payload into the request. The route handler then returns that decoded payload (containing the admin `email`, issued-at timestamp `iat`, and expiry timestamp `exp`) so you can confirm the token is being accepted as expected.

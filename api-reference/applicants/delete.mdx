@@ -1,5 +1,5 @@
 ---
-title: "DELETE /api/postulantes/:id — Delete an Applicant"
+title: "Delete Applicant by ID — DELETE /api/postulantes/:id"
 sidebarTitle: "Delete Applicant"
 description: "Permanently delete a job applicant record from Firestore by document ID. Requires JWT Bearer token authentication and cannot be undone."
 ---
@@ -48,9 +48,21 @@ Returned when the `id` path parameter is missing from the request.
 { "message": "El ID es requerido" }
 ```
 
-### 401 Unauthorized / 403 Forbidden
+### 401 Unauthorized
 
-Returned when the `Authorization` header is missing, the token is invalid, or the token does not carry the required permissions.
+Returned when the `Authorization` header is missing or does not start with `Bearer `.
+
+```json
+{ "message": "Acceso denegado. No se proporcionó un token válido." }
+```
+
+### 403 Forbidden
+
+Returned when the token is present but invalid or expired.
+
+```json
+{ "message": "Token inválido o expirado" }
+```
 
 ### 500 Internal Server Error
 
