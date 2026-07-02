@@ -1,0 +1,117 @@
+---
+title: "PUT /api/postulantes/:id — Update an Applicant"
+sidebarTitle: "Update Applicant"
+description: "Update one or more fields of an existing applicant record by Firestore document ID. Requires JWT Bearer token authentication."
+---
+
+This endpoint uses Firestore's `updateDoc` to partially or fully update an existing applicant document in the `postulantes` collection. Only the fields included in the request body are changed — all other fields remain untouched. A valid Bearer token is required; requests without a valid token are rejected by the `authMiddleware` before reaching the controller.
+
+<Note>
+  You only need to include the fields you want to change in the request body. Fields not present in the body will not be modified in Firestore.
+</Note>
+
+## Endpoint
+
+| | |
+|---|---|
+| **Method** | `PUT` |
+| **Path** | `/api/postulantes/:id` |
+| **Auth** | Bearer token required |
+| **Content-Type** | `application/json` |
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The Firestore document ID of the applicant to update. This is the same `id` returned when the record was created or listed.
+</ParamField>
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  JWT Bearer token. Format: `Bearer <token>`. Obtain a token from `POST /api/auth/login`.
+</ParamField>
+
+## Request body
+
+Send any subset of applicant fields you wish to update. All fields are optional for this operation.
+
+<ParamField body="name" type="string">
+  Updated first name of the applicant.
+</ParamField>
+
+<ParamField body="surname" type="string">
+  Updated last name (surname) of the applicant.
+</ParamField>
+
+<ParamField body="email" type="string">
+  Updated email address of the applicant.
+</ParamField>
+
+<ParamField body="birthdate" type="string">
+  Updated date of birth.
+</ParamField>
+
+<ParamField body="telephone" type="string">
+  Updated contact telephone number.
+</ParamField>
+
+<ParamField body="city" type="string">
+  Updated city of residence.
+</ParamField>
+
+<ParamField body="province" type="string">
+  Updated province of residence.
+</ParamField>
+
+<ParamField body="applied_position" type="string">
+  Updated job position the applicant has applied for.
+</ParamField>
+
+<ParamField body="application_date" type="string">
+  Updated application submission date.
+</ParamField>
+
+<ParamField body="status" type="string">
+  Updated application status. Common values: `"pending"`, `"reviewed"`, `"accepted"`, `"rejected"`.
+</ParamField>
+
+## Responses
+
+### 200 OK
+
+The Firestore document was updated successfully.
+
+```json
+{ "message": "User updated successfully" }
+```
+
+### 401 Unauthorized / 403 Forbidden
+
+Returned when the `Authorization` header is missing, the token is invalid, or the token does not grant the necessary permissions.
+
+### 500 Internal Server Error
+
+Returned when the Firestore `updateDoc` call fails — for example, if the document ID does not correspond to an existing document or a database error occurs.
+
+```json
+{ "message": "Error updating user", "error": "..." }
+```
+
+## Example
+
+The following request updates only the `status` field of the applicant with ID `abc123XyZ`, leaving all other fields unchanged.
+
+### Request
+
+```bash
+curl -X PUT https://proyecto-final-26-6tn2.vercel.app/api/postulantes/abc123XyZ \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "reviewed"}'
+```
+
+### Response — 200 OK
+
+```json
+{ "message": "User updated successfully" }
+```

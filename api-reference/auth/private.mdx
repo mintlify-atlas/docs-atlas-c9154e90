@@ -1,0 +1,87 @@
+---
+title: "GET /api/auth/private — Authenticated Test Endpoint"
+sidebarTitle: "GET /private"
+description: "Protected test endpoint that returns the decoded JWT payload. Requires a valid Bearer token in the Authorization header."
+---
+
+This is a protected endpoint used to verify that a JWT token is valid and correctly parsed by the server. The `authMiddleware` extracts the token from the `Authorization` header, verifies its signature against `JWT_SECRET`, and — if valid — injects the decoded payload into the request. The route handler then returns that decoded payload (containing the admin `email`, issued-at timestamp `iat`, and expiry timestamp `exp`) so you can confirm the token is being accepted as expected.
+
+## Method and path
+
+| Field  | Value                |
+| ------ | -------------------- |
+| Method | `GET`                |
+| Path   | `/api/auth/private`  |
+| Auth   | Bearer token required |
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  A valid JWT token obtained from [`POST /api/auth/login`](/api-reference/auth/login). Must follow the format `Bearer <token>` — the middleware checks that the header begins with `"Bearer "` and will reject requests that omit this prefix.
+</ParamField>
+
+## Responses
+
+**200 OK** — The token is valid. Returns a confirmation message and the decoded JWT payload.
+
+<ResponseField name="message" type="string">
+  Confirmation string. Value: `"Private content available only for authenticated users"`.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The decoded JWT payload injected by the auth middleware.
+
+  <Expandable title="data fields">
+    <ResponseField name="data.email" type="string">
+      The admin email address that was used to authenticate and sign the token.
+    </ResponseField>
+
+    <ResponseField name="data.iat" type="number">
+      Unix timestamp (seconds) indicating when the token was issued.
+    </ResponseField>
+
+    <ResponseField name="data.exp" type="number">
+      Unix timestamp (seconds) indicating when the token expires — exactly 1 hour after `iat`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+**401 Unauthorized** — No `Authorization` header was provided, or the header does not start with `"Bearer "`.
+
+```json
+{ "message": "Acceso denegado. No se proporcionó un token válido." }
+```
+
+**403 Forbidden** — A token was provided but it failed JWT verification — it is either malformed, signed with a different secret, or has expired.
+
+```json
+{ "message": "Token inválido o expirado" }
+```
+
+## Example
+
+<CodeGroup>
+
+```bash Request
+curl https://proyecto-final-26-6tn2.vercel.app/api/auth/private \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response (200 OK)
+{
+  "message": "Private content available only for authenticated users",
+  "data": {
+    "email": "admin@example.com",
+    "iat": 1234567890,
+    "exp": 1234571490
+  }
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  Don't have a token yet? Call [POST /api/auth/login](/api-reference/auth/login) with your admin credentials first to obtain one. The token is valid for 1 hour from the time it is issued.
+</Tip>

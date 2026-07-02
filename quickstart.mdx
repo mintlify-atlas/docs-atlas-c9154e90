@@ -1,47 +1,193 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with the Applicant Management API"
+sidebarTitle: "Quickstart"
+description: "Run the Agencia de Habilidades para el Futuro API locally, authenticate as admin, and make your first applicant queries in under 5 minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks you through everything needed to get the Agencia de Habilidades para el Futuro API running on your machine and start interacting with applicant data. By the end you will have cloned the repository, configured your Firebase and JWT environment variables, started the local server, obtained an admin token by logging in, listed existing applicants from the public endpoint, and created a new applicant record using an authenticated request.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Clone the repository and install dependencies">
+    Clone the project from GitHub and install its Node.js dependencies with `npm install`.
 
-    ```bash
-    npm install your-package
-    ```
+    <CodeGroup>
+      ```bash Clone
+      git clone https://github.com/Manuelfg1985/Proyecto_Final_26.git
+      cd Proyecto_Final_26
+      ```
+
+      ```bash Install
+      npm install
+      ```
+    </CodeGroup>
+
+    The install step pulls in Express 5, the Firebase SDK, `jsonwebtoken`, `bcryptjs`, `cors`, and `dotenv` — everything listed in `package.json`.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Configure your environment variables">
+    Copy the provided example file to create your own `.env`:
 
     ```bash
-    your-cli init
+    cp ".env example" .env
     ```
+
+    Open `.env` in your editor and fill in every variable. The full list of required values is:
+
+    | Variable | Description |
+    |---|---|
+    | `PORT` | HTTP port the server listens on (default `3000`) |
+    | `APY_KEY` | Firebase project API key |
+    | `AUTH_DOMAIN` | Firebase auth domain (e.g. `your-project.firebaseapp.com`) |
+    | `PROJECT_ID` | Firebase project ID |
+    | `STORAGE_BUCKET` | Firebase storage bucket (e.g. `your-project.appspot.com`) |
+    | `MESSAGING_SENDER_ID` | Firebase messaging sender ID |
+    | `APP_ID` | Firebase App ID |
+    | `JWT_SECRET` | Secret key used to sign and verify JWT tokens |
+    | `ADMIN_EMAIL` | Email address of the admin user |
+    | `ADMIN_PASSWORD` | Password for the admin user |
+
+    All Firebase values come from your Firebase project's **Project Settings → General → Your apps** panel. See the [Configuration](/configuration) page for a step-by-step guide.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Start the development server">
+    Launch the API with the `start` script defined in `package.json`:
 
     ```bash
-    your-cli start
+    npm start
     ```
+
+    You should see the server URL printed to your terminal:
+
+    ```
+    http://localhost:3000
+    ```
+
+    The server listens on `PORT` from your `.env`, falling back to `3000` if the variable is not set.
+  </Step>
+
+  <Step title="Confirm the server is running">
+    Hit the health-check endpoint to verify the process started correctly:
+
+    <CodeGroup>
+      ```bash cURL
+      curl http://localhost:3000/up
+      ```
+    </CodeGroup>
+
+    **Expected response:**
+
+    ```json
+    {
+      "status": "ok",
+      "message": "Servidor activo"
+    }
+    ```
+
+    Any other response (connection refused, 404, etc.) indicates a configuration problem — double-check that the server process is still running and that you are using the correct port.
+  </Step>
+
+  <Step title="Log in and retrieve a JWT token">
+    Authenticate as the admin user to get a signed JWT. Replace the email and password with the values you set in `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your `.env`.
+
+    <CodeGroup>
+      ```bash cURL
+      curl -X POST http://localhost:3000/api/auth/login \
+        -H "Content-Type: application/json" \
+        -d '{"email":"admin@example.com","password":"MiPassword123"}'
+      ```
+    </CodeGroup>
+
+    **Expected response:**
+
+    ```json
+    {
+      "message": "Login exitoso",
+      "token": "<JWT>"
+    }
+    ```
+
+    Copy the `token` value — you will include it in the `Authorization` header for all write operations. Tokens expire after **1 hour**; simply call `/api/auth/login` again to get a fresh one.
+
+    If the credentials are incorrect the API returns `401 Credenciales inválidas`. Make sure your `.env` values match exactly what you are sending in the request body.
+  </Step>
+
+  <Step title="List all applicants (public)">
+    The list endpoint is public — no token needed. Fetch all applicant records currently stored in Firestore:
+
+    <CodeGroup>
+      ```bash cURL
+      curl http://localhost:3000/api/postulantes
+      ```
+    </CodeGroup>
+
+    **Example response:**
+
+    ```json
+    [
+      {
+        "id": "abc123FirestoreDocId",
+        "name": "María",
+        "surname": "González",
+        "email": "maria.gonzalez@example.com",
+        "birthdate": "1990-05-14",
+        "telephone": "+54 11 1234-5678",
+        "city": "Buenos Aires",
+        "province": "Buenos Aires",
+        "applied_position": "Diseñadora UX",
+        "application_date": "2024-07-01T10:00:00.000Z",
+        "status": "pending"
+      }
+    ]
+    ```
+
+    An empty Firestore collection returns `[]`. The `id` field is the Firestore document ID and is used by the single-record endpoints (`GET /api/postulantes/:id`, `PUT /api/postulantes/:id`, `DELETE /api/postulantes/:id`).
+  </Step>
+
+  <Step title="Create a new applicant (authenticated)">
+    Creating an applicant requires the JWT you obtained in step 5. Pass it in the `Authorization` header as a Bearer token:
+
+    <CodeGroup>
+      ```bash cURL
+      curl -X POST http://localhost:3000/api/postulantes \
+        -H "Content-Type: application/json" \
+        -H "Authorization: Bearer <token>" \
+        -d '{
+          "name": "Carlos",
+          "surname": "Ramírez",
+          "email": "carlos.ramirez@example.com",
+          "birthdate": "1995-03-22",
+          "telephone": "+54 351 9876-5432",
+          "city": "Córdoba",
+          "province": "Córdoba",
+          "applied_position": "Desarrollador Backend"
+        }'
+      ```
+    </CodeGroup>
+
+    **Expected response:**
+
+    ```json
+    {
+      "message": "User created successfully",
+      "data": {
+        "name": "Carlos",
+        "surname": "Ramírez",
+        "email": "carlos.ramirez@example.com",
+        "birthdate": "1995-03-22",
+        "telephone": "+54 351 9876-5432",
+        "city": "Córdoba",
+        "province": "Córdoba",
+        "applied_position": "Desarrollador Backend",
+        "application_date": "2024-07-02T14:30:00.000Z",
+        "status": "pending"
+      }
+    }
+    ```
+
+    The `application_date` is set automatically to the current date and time, and `status` defaults to `"pending"` — you do not need to include either field in the request body unless you want to override the defaults.
+
+    <Tip>
+      See the [Create Applicant](/api-reference/applicants/create) reference page for the complete field list, data types, which fields are required, and all possible error responses.
+    </Tip>
   </Step>
 </Steps>
-
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>

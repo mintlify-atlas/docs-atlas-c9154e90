@@ -1,0 +1,37 @@
+---
+title: "GET /api/auth/public — Public Test Endpoint"
+sidebarTitle: "GET /public"
+description: "Public test endpoint that returns a simple message without requiring authentication. Useful for verifying the API server is reachable."
+---
+
+This is a public endpoint designed to verify that the API server is running and reachable. No authentication or request body is required — a plain `GET` request is sufficient. It can be used as a health-check during local development or after a deployment to confirm the service is responding correctly before attempting authenticated calls.
+
+## Method and path
+
+| Field  | Value               |
+| ------ | ------------------- |
+| Method | `GET`               |
+| Path   | `/api/auth/public`  |
+| Auth   | None                |
+
+## Response
+
+**200 OK** — The server is running and the route is reachable.
+
+<ResponseField name="message" type="string">
+  Static confirmation string. Value: `"Public content available for everyone"`.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash Request
+curl https://proyecto-final-26-6tn2.vercel.app/api/auth/public
+```
+
+```json Response (200 OK)
+{ "message": "Public content available for everyone" }
+```
+
+</CodeGroup>

@@ -1,0 +1,87 @@
+{
+  "projectType": "api-service",
+  "projectName": "Agencia de Habilidades para el Futuro API",
+  "projectDescription": "A Node.js/Express REST API backed by Firebase Firestore for managing job applicants, with JWT-based authentication and admin-protected write operations.",
+  "theme": "luma",
+  "primaryColor": "#2563EB",
+  "lightColor": "#3B82F6",
+  "darkColor": "#1D4ED8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "configuration"
+            ]
+          },
+          {
+            "group": "Authentication",
+            "pages": [
+              "authentication/overview",
+              "authentication/jwt"
+            ]
+          },
+          {
+            "group": "Data Model",
+            "pages": [
+              "data-model/applicant"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Auth Endpoints",
+            "pages": [
+              "api-reference/auth/login",
+              "api-reference/auth/public",
+              "api-reference/auth/private"
+            ]
+          },
+          {
+            "group": "Applicants Endpoints",
+            "pages": [
+              "api-reference/applicants/list",
+              "api-reference/applicants/get",
+              "api-reference/applicants/create",
+              "api-reference/applicants/update",
+              "api-reference/applicants/delete"
+            ]
+          },
+          {
+            "group": "System",
+            "pages": [
+              "api-reference/system/health"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "JWT authentication with admin credentials stored in environment variables",
+    "Full CRUD operations for job applicants (postulantes) via Firebase Firestore",
+    "Bearer token middleware protecting write operations (create, update, delete)",
+    "CORS-enabled Express 5 server deployable to Vercel",
+    "Applicant data model with fields for personal info, location, applied position, and status",
+    "Public and private route examples for testing authentication flow"
+  ],
+  "publicApiSurface": [
+    "POST /api/auth/login",
+    "GET /api/auth/public",
+    "GET /api/auth/private",
+    "GET /api/postulantes",
+    "POST /api/postulantes",
+    "GET /api/postulantes/:id",
+    "PUT /api/postulantes/:id",
+    "DELETE /api/postulantes/:id",
+    "GET /up"
+  ]
+}
